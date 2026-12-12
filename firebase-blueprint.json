@@ -1,0 +1,191 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Tournament player or admin profile and wallet ledger.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID." },
+        "username": { "type": "string", "description": "Display username." },
+        "email": { "type": "string", "description": "User email from Google Sign-In." },
+        "phone": { "type": "string", "description": "Bangladesh phone number (+88)." },
+        "inGameName": { "type": "string", "description": "Default Free Fire IGN." },
+        "numericId": { "type": "integer", "description": "LTB-style numeric player ID." },
+        "role": { "type": "string", "enum": ["player", "admin"], "description": "RBAC role." },
+        "walletBalance": { "type": "integer", "description": "Available balance in BDT." },
+        "totalDeposit": { "type": "integer", "description": "Cumulative approved deposits." },
+        "totalWinnings": { "type": "integer", "description": "Cumulative winnings credited." },
+        "totalMatches": { "type": "integer", "description": "Total matches joined." },
+        "totalWins": { "type": "integer", "description": "Total top placements or wins." },
+        "lastJoinedMatchId": { "type": "string", "description": "Optional ID of last joined match for atomic batch validation." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "username", "email", "phone", "inGameName", "numericId", "role", "walletBalance", "totalDeposit", "totalWinnings", "totalMatches", "totalWins", "createdAt", "updatedAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Global tournament settings including bKash/Nagad Send Money numbers, group link, and prize rules.",
+      "type": "object",
+      "properties": {
+        "bkashNumber": { "type": "string" },
+        "nagadNumber": { "type": "string" },
+        "groupLink": { "type": "string" },
+        "supportLink": { "type": "string" },
+        "firstPrize": { "type": "integer" },
+        "secondPrize": { "type": "integer" },
+        "thirdPrize": { "type": "integer" },
+        "fourthPrize": { "type": "integer" },
+        "fifthPrize": { "type": "integer" },
+        "killRate": { "type": "integer" },
+        "killCap": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bkashNumber", "nagadNumber", "groupLink", "supportLink", "firstPrize", "secondPrize", "thirdPrize", "fourthPrize", "fifthPrize", "killRate", "killCap", "updatedAt"]
+    },
+    "TournamentMatch": {
+      "title": "TournamentMatch",
+      "description": "Public Free Fire tournament match listing.",
+      "type": "object",
+      "properties": {
+        "matchNumber": { "type": "integer" },
+        "title": { "type": "string" },
+        "mode": { "type": "string", "enum": ["br_solo", "br_duo", "br_pro_league", "clash_squad", "lone_wolf"] },
+        "mapName": { "type": "string" },
+        "matchType": { "type": "string" },
+        "version": { "type": "string" },
+        "scheduledAtMillis": { "type": "integer" },
+        "scheduledLabel": { "type": "string" },
+        "entryFee": { "type": "integer" },
+        "prizePool": { "type": "integer" },
+        "perKill": { "type": "integer" },
+        "maxSlots": { "type": "integer" },
+        "filledSlots": { "type": "integer" },
+        "takenSlots": { "type": "array" },
+        "winnersSummary": { "type": "array" },
+        "status": { "type": "string", "enum": ["upcoming", "live", "finished"] },
+        "payoutDone": { "type": "boolean" },
+        "hasRoom": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["matchNumber", "title", "mode", "mapName", "matchType", "version", "scheduledAtMillis", "scheduledLabel", "entryFee", "prizePool", "perKill", "maxSlots", "filledSlots", "takenSlots", "winnersSummary", "status", "payoutDone", "hasRoom", "createdAt", "updatedAt"]
+    },
+    "MatchRegistration": {
+      "title": "MatchRegistration",
+      "description": "Player registration inside a match.",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "string" },
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "inGameName": { "type": "string" },
+        "slotNumber": { "type": "integer" },
+        "slotLabel": { "type": "string" },
+        "entryFee": { "type": "integer" },
+        "paid": { "type": "boolean" },
+        "position": { "type": "integer" },
+        "kills": { "type": "integer" },
+        "prizeWon": { "type": "integer" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["matchId", "userId", "username", "inGameName", "slotNumber", "slotLabel", "entryFee", "paid", "position", "kills", "prizeWon", "joinedAt", "updatedAt"]
+    },
+    "RoomCredentials": {
+      "title": "RoomCredentials",
+      "description": "Private Room ID, Password, Group Link, and Paid Roster readable only by paid registered players or admins.",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "string" },
+        "roomId": { "type": "string" },
+        "roomPassword": { "type": "string" },
+        "groupLink": { "type": "string" },
+        "paidRoster": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["matchId", "roomId", "roomPassword", "groupLink", "paidRoster", "updatedAt"]
+    },
+    "DepositRequest": {
+      "title": "DepositRequest",
+      "description": "bKash or Nagad Send Money deposit verification request.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "method": { "type": "string", "enum": ["bkash", "nagad"] },
+        "amount": { "type": "integer" },
+        "trxId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "method", "amount", "trxId", "status", "createdAt", "updatedAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "bKash or Nagad withdrawal request.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "method": { "type": "string", "enum": ["bkash", "nagad"] },
+        "accountNumber": { "type": "string" },
+        "amount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "method", "accountNumber", "amount", "status", "createdAt", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable wallet transaction log entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["deposit", "withdraw", "entry_fee", "winning"] },
+        "title": { "type": "string" },
+        "amount": { "type": "integer" },
+        "credit": { "type": "boolean" },
+        "matchId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "title", "amount", "credit", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles and wallet balances."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Global application settings document (app_config)."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/TournamentMatch" },
+      "description": "Tournament matches catalog and results summary."
+    },
+    "/matches/{matchId}/registrations/{regUserId}": {
+      "schema": { "$ref": "#/entities/MatchRegistration" },
+      "description": "Player slot registrations for each match."
+    },
+    "/matches/{matchId}/room/{docId}": {
+      "schema": { "$ref": "#/entities/RoomCredentials" },
+      "description": "Private Room ID, Password, and paid group roster."
+    },
+    "/deposits/{depositId}": {
+      "schema": { "$ref": "#/entities/DepositRequest" },
+      "description": "Pending and processed bKash/Nagad Send Money deposit requests."
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "Pending and processed withdrawal requests."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "Per-user wallet transaction history."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Jihad Vai YT",
+  "description": "Free Fire esports tournament app in Bengali and English featuring match registration, bKash and Nagad wallet deposits, real-time room details, automated prize results, and an admin management panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

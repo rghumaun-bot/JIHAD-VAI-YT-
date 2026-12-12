@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<title>আরেনা বিডি</title>
+<meta name="claude:search" content="Free Fire tournament app prototype in Bengali. Browse BR Duo matches, join a slot, add money to a wallet and see your matches. Dark gold mobile design, like an esports match-entry app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<style>
+:root{--bg:#000;--card:#111;--line:#2a2418;--gold:#d4962f;--tx:#f4f1ea;--mut:#8d8a82;--grn:#16a34a;--red:#ef4444;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+#app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+main{flex:1;overflow-y:auto;padding:14px 14px 20px}
+nav{display:flex;border-top:1px solid var(--line);background:#0a0a0a}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:10px 0;font:inherit;font-size:12px}
+nav button b{display:block;font-size:20px;font-weight:400}
+nav button.on{color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:600;font-size:16px;background:var(--gold);color:#1a1100;margin-top:10px}
+.btn.alt{background:#1c1c1c;color:var(--tx);border:1px solid var(--line)}
+.btn:disabled{background:#333;color:#777}
+h1{font-size:22px;margin:6px 0 14px}h2{font-size:16px;color:var(--gold);text-align:center;margin:18px 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:center;border-top:0;font:inherit;color:var(--tx);padding:0}
+.mode .art{height:90px;display:grid;place-items:center;font-size:26px;font-weight:800;font-style:italic;background:linear-gradient(135deg,#7a2d00,#0b3a66);color:#ffc83d}
+.mode p{padding:8px 4px 2px}.mode small{display:block;padding-bottom:8px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.stats div{background:#0b0b0b;border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:13px}
+.stats span{display:block;color:var(--mut);font-size:11px}
+.bar{height:6px;background:#222;border-radius:3px;margin:6px 0 10px;overflow:hidden}.bar i{display:block;height:100%;background:#4ade80}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.id{background:var(--gold);color:#1a1100;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:700}
+.timer{background:#059669;border-radius:10px;text-align:center;padding:8px;font-weight:600;margin-top:10px}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.slots button{background:#161616;border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px 0;font:inherit;font-size:13px}
+.slots button.taken{background:#2a1010;color:#774;text-decoration:line-through}
+.slots button.sel{background:var(--gold);color:#1a1100}
+input{width:100%;background:#0e0e0e;border:1px solid var(--gold);border-radius:12px;padding:14px;color:var(--tx);font:inherit;font-size:16px;margin:6px 0}
+.wallet{background:linear-gradient(135deg,#8a5a14,#d4962f);color:#1a1100;border-radius:20px;padding:20px;margin-bottom:12px}
+.wallet big{font-size:38px;font-weight:700;display:block}
+.pm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.pm button{background:#141414;border:2px solid #222;border-radius:14px;padding:14px 4px;color:var(--tx);font:inherit}
+.pm button.on{border-color:#e91e63;background:#3a0f22}
+.steps{display:flex;gap:6px;margin:10px 0 16px}.steps i{flex:1;height:4px;border-radius:2px;background:#222}.steps i.on{background:var(--gold)}
+.back{background:#1a1a1a;border:0;color:var(--tx);width:40px;height:40px;border-radius:50%;font-size:20px;margin-bottom:6px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1c1c1c;border:1px solid var(--gold);padding:12px 18px;border-radius:14px;max-width:90%;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+.ok{text-align:center;padding-top:30px}.ok .tick{width:84px;height:84px;border-radius:50%;background:#0284a8;display:grid;place-items:center;font-size:44px;margin:0 auto 20px}
+.mut{color:var(--mut)}.g{color:#6ee7b7}
+</style></head><body>
+<div id="app"><main id="v"></main>
+<nav id="nav"></nav></div><div id="toast"></div>
+<script>
+const MAX=48,FEE=10,PRIZE=420;
+let S={tab:'play',view:null,bal:0,joined:[],user:'player1',fill:[7,0,3],trx:''};
+try{const d=JSON.parse(localStorage.getItem('arena')||'null');if(d)S=Object.assign(S,d,{view:null,tab:'play'})}catch(e){}
+const save=()=>{try{localStorage.setItem('arena',JSON.stringify({bal:S.bal,joined:S.joined,user:S.user,fill:S.fill}))}catch(e){}};
+const M=[{id:11339,t:'৭:৩০ PM',m:10.9},{id:11340,t:'৮:০০ PM',m:40.9},{id:11341,t:'৮:৩০ PM',m:70.9}];
+const $=s=>document.querySelector(s),v=$('#v');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2500)}
+function go(t){S.tab=t;S.view=null;render()}
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%997;return h}
+function taken(i,sl){return (hash(i+':'+sl)%5==0)||S.joined.some(j=>j.mid==i&&j.slot==sl)}
+function render(){
+ const T=[['results','📊','রেজাল্ট'],['play','🎮','খেলুন'],['mine','🏆','আমার ম্যাচ'],['me','👤','প্রোফাইল']];
+ $('#nav').innerHTML=T.map(([k,i,l])=>`<button class="${S.tab==k?'on':''}" onclick="go('${k}')"><b>${i}</b>${l}</button>`).join('');
+ const f=S.view?views[S.view.n]:views[S.tab];v.innerHTML=f();v.scrollTop=0}
+const views={
+ results(){return `<h1>রেজাল্ট</h1><div class="card mut">ম্যাচ শেষ হলে এখানে বিজয়ীদের তালিকা দেখা যাবে।</div>`},
+ play(){const md=[['BR SOLO','বিআর সোলো',0],['BR DUO','বিআর ডুও',M.length],['PRO LEAGUE','প্রো লিগ',0],['CLASH SQUAD','ক্ল্যাশ স্কোয়াড',0]];
+  return `<h1>খেলুন</h1><div class="card" style="background:linear-gradient(135deg,#5a2600,#0b2f55)"><b>১. টাকা অ্যাড করুন · ২. ম্যাচে যোগ দিন · ৩. জিতে টাকা তুলুন</b></div>
+  <h2>BR Match</h2><div class="grid">${md.map(x=>`<button class="mode" onclick="${x[2]?"S.view={n:'list'};render()":"toast('এখন কোনো ম্যাচ নেই')"}"><div class="art">${x[0]}</div><p>${x[1]}</p><small class="${x[2]?'g':''}">${x[2]?x[2]+' matches':'No matches'}</small></button>`).join('')}</div>`},
+ list(){return `<button class="back" onclick="S.view=null;render()">←</button>`+M.map((m,k)=>`<div class="card"><div class="row"><b>BR DUO | সবাই ম্যাচে জয়েন করো 🤑</b><span class="id">#${m.id}</span></div><div class="g" style="font-size:13px;margin:4px 0">📅 ১০ Dec ${m.t}</div>
+  <div class="stats"><div><span>ফি</span>${FEE} TK</div><div><span>পুরস্কার</span>${PRIZE} TK</div><div><span>কিল</span>5 TK</div><div><span>ধরণ</span>জোড়া</div><div><span>ম্যাপ</span>Bermuda</div><div><span>ভার্সন</span>TPP</div></div>
+  <div class="row g"><span>নিবন্ধন</span><span>${S.fill[k]+S.joined.filter(j=>j.mid==m.id).length}/${MAX}</span></div><div class="bar"><i style="width:${(S.fill[k]+S.joined.filter(j=>j.mid==m.id).length)/MAX*100}%"></i></div>
+  <button class="btn" style="margin:0" onclick="S.view={n:'slot',m:${k},slot:null};render()">🚀 এখনই যোগ দিন</button><div class="timer">শুরু হবে: ${m.m|0} মিনিট</div></div>`).join('')},
+ slot(){const m=M[S.view.m];return `<button class="back" onclick="S.view={n:'list'};render()">←</button><h1>স্লট নির্বাচন করুন</h1><div class="steps"><i class="on"></i><i></i><i></i></div><div class="mut">#${m.id} · সিলেক্ট করুন</div>
+  <div class="slots">${Array.from({length:24},(_,i)=>i+1).map(i=>`<button class="${taken(m.id,i)?'taken':S.view.slot==i?'sel':''}" ${taken(m.id,i)?'disabled':''} onclick="S.view.slot=${i};render()">Slot ${Math.ceil(i/2)}<br>Pos ${(i+1)%2+1}</button>`).join('')}</div>
+  <button class="btn" ${S.view.slot?'':'disabled'} onclick="S.view.n='name';render()">পরবর্তী</button>`},
+ name(){return `<button class="back" onclick="S.view.n='slot';render()">←</button><h1>প্লেয়ারের নাম লিখুন</h1><div class="steps"><i class="on"></i><i class="on"></i><i></i></div><div class="mut">Player 1</div>
+  <input id="pn" placeholder="গেমের নাম" value="${S.view.pn||''}"><div class="card row"><span class="mut">আপনার ব্যালেন্স</span><b>${S.bal} TK</b></div>
+  <button class="btn" onclick="nx()">পরবর্তী</button>`},
+ review(){const m=M[S.view.m],s=S.view.slot;return `<button class="back" onclick="S.view.n='name';render()">←</button><h1>পর্যালোচনা ও নিশ্চিত করুন</h1><div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  ${[['Match','BR DUO #'+m.id],['Player Name',S.view.pn],['Selected Slot','Slot '+Math.ceil(s/2)+' Position '+((s+1)%2+1)],['এন্ট্রি ফি',FEE+' TK']].map(r=>`<div class="card"><small class="mut">${r[0]}</small><div><b>${r[1]}</b></div></div>`).join('')}
+  <div class="card row"><span class="mut">Total Payable</span><b style="font-size:20px">${FEE} TK</b></div><button class="btn" onclick="confirmJoin()">নিশ্চিত ও যোগ দিন</button>`},
+ done(){const j=S.view.j;return `<div class="ok"><div class="tick">✓</div><h1>আপনার নিবন্ধনের জন্য ধন্যবাদ</h1><p class="mut">BR DUO #${j.mid}</p>
+  <div class="stats" style="margin:20px 0"><div><span>জিতলে পাবেন</span><b>${PRIZE}</b></div><div><span>SLOT</span>Slot ${Math.ceil(j.slot/2)}<br>Pos ${(j.slot+1)%2+1}</div><div><span>পরিশোধিত</span>${FEE} TK</div></div>
+  <p>প্লেয়ার 1: ${j.name}</p><p style="color:var(--red);font-size:13px;margin-top:16px">সতর্কবার্তা: নিয়ম না মানলে আপনার অ্যাকাউন্ট ব্যান হতে পারে</p>
+  <button class="btn" onclick="go('mine')">সম্পন্ন</button></div>`},
+ mine(){return `<h1>আমার ম্যাচসমূহ</h1>`+(S.joined.length?S.joined.map(j=>`<div class="card"><div class="row"><b>BR DUO</b><span class="id">#${j.mid}</span></div><div class="row" style="margin-top:8px"><span class="mut">এন্ট্রি ফি</span><b>${FEE} TK</b></div><div class="row"><span class="mut">Slot</span><b>${Math.ceil(j.slot/2)} / Pos ${(j.slot+1)%2+1}</b></div><div class="row"><span class="mut">প্লেয়ার</span><b>${j.name}</b></div></div>`).join(''):`<div class="card mut">আপনি এখনো কোনো ম্যাচে যোগ দেননি।</div>`)},
+ me(){return `<div style="text-align:center;margin:20px 0"><div style="font-size:60px">🎮</div><h1 style="margin:4px 0">${S.user}</h1></div>
+  <div class="stats"><div><b>${S.joined.length}</b><span>মোট ম্যাচ</span></div><div><b>${S.bal}</b><span>ব্যালেন্স</span></div><div><b>0</b><span>মোট বিজয়</span></div></div>
+  <button class="btn alt" onclick="S.view={n:'wallet'};render()">👛 ওয়ালেট</button><button class="btn alt" onclick="toast('নিয়মাবলী শীঘ্রই আসছে')">📖 সমস্ত নিয়ম</button><button class="btn alt" onclick="toast('লিডারবোর্ড শীঘ্রই আসছে')">📊 লিডারবোর্ড</button>`},
+ wallet(){return `<button class="back" onclick="S.view=null;render()">←</button><div class="wallet">ওয়ালেট<big>৳ ${S.bal}</big>উপলব্ধ ব্যালেন্স</div>
+  <button class="btn" style="background:#2563eb;color:#fff" onclick="S.view={n:'add',pm:null};render()">+ টাকা যোগ করুন</button>
+  <button class="btn" style="background:var(--grn);color:#fff" onclick="toast('উত্তোলন শীঘ্রই আসছে')">↑ উত্তোলন</button>`},
+ add(){const p=S.view.pm;return `<button class="back" onclick="S.view={n:'wallet'};render()">←</button><h1>টাকা যোগ করুন</h1><div class="mut">১. পেমেন্ট মেথড</div>
+  <div class="pm">${['বিকাশ','নগদ','রকেট'].map(x=>`<button class="${p==x?'on':''}" onclick="S.view.pm='${x}';render()">${x}</button>`).join('')}</div>
+  <div class="mut">২. পরিমাণ (10 - 600)</div><input id="amt" type="number" inputmode="numeric" placeholder="10 - 600">
+  <div class="card mut" style="font-size:13px">ডেমো সংস্করণ: এখানে কোনো আসল পেমেন্ট হয় না। সত্যিকারের পেমেন্টের জন্য ব্যাকএন্ড ও অনুমোদিত পেমেন্ট গেটওয়ে লাগবে।</div>
+  <button class="btn" ${p?'':'disabled'} onclick="addMoney()">পেমেন্টে যান</button>`}
+};
+function nx(){const n=$('#pn').value.trim();if(!n)return toast('প্লেয়ারের নাম লিখুন');S.view.pn=n;
+ if(S.bal<FEE)return toast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই। দয়া করে টাকা অ্যাড করুন।');S.view.n='review';render()}
+function confirmJoin(){const m=M[S.view.m],j={mid:m.id,slot:S.view.slot,name:S.view.pn};S.bal-=FEE;S.joined.push(j);save();S.view={n:'done',j};render()}
+function addMoney(){const a=+$('#amt').value;if(!(a>=10&&a<=600))return toast('১০ থেকে ৬০০ টাকার মধ্যে লিখুন');
+ S.bal+=a;save();toast('৳'+a+' যোগ হয়েছে (ডেমো)');S.view={n:'wallet'};render()}
+render();
+</script></body></html>
